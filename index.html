@@ -29,6 +29,13 @@ button:disabled{cursor:default}
 .top{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;font-size:.95rem;flex-wrap:wrap}
 .pill{background:#fff;border-radius:999px;padding:3px 12px;box-shadow:0 2px 0 rgba(0,0,0,.08);white-space:nowrap}
 .pill b{font-size:1.25rem;color:var(--main-d)}
+.pillbtn{border:none;font:inherit;color:var(--ink);background:#fff;cursor:pointer}
+.pillbtn:active{transform:translateY(1px)}
+.pillbtn .x{color:var(--ng);font-weight:bold;margin-left:.3em}
+.modal{position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(30,40,60,.5);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
+.modal .box{background:#fff;border-radius:22px;padding:20px 18px 16px;max-width:420px;width:100%;box-shadow:0 8px 24px rgba(0,0,0,.25);text-align:center}
+.modal h2{margin:0 0 6px;font-size:1.5rem;color:var(--main-d)}
+.modal p{margin:4px 0 10px}
 .q{background:#fff;border-radius:20px;padding:18px 16px;box-shadow:0 3px 0 rgba(0,0,0,.08);font-size:1.3rem;line-height:1.9;margin-bottom:12px}
 .q p{margin:0}
 .blank{display:inline-block;min-width:4.5em;text-align:center;border-bottom:3px solid var(--main);margin:0 2px;padding:0 4px;font-weight:bold}
@@ -104,7 +111,7 @@ button:disabled{cursor:default}
   <!-- ゲーム画面 -->
   <section id="screen-game" hidden>
     <div class="top">
-      <span class="pill" id="gradeLabel"></span>
+      <button type="button" class="pill pillbtn" id="gradeLabel" aria-label="やめる"></button>
       <span class="pill">もんだい <b id="qNo">1</b>/10</span>
       <span class="pill">れんぞく <b id="streak">0</b></span>
     </div>
@@ -116,6 +123,16 @@ button:disabled{cursor:default}
     </div>
     <button class="big warm" id="nextBtn" hidden>つぎへ</button>
   </section>
+
+  <!-- やめる かくにん -->
+  <div class="modal" id="quitModal" hidden>
+    <div class="box">
+      <h2>おわりに しますか？</h2>
+      <p id="quitInfo"></p>
+      <button class="big" id="quitKeep">つづける</button>
+      <button class="big plain" id="quitEnd">おわる（がくねんを えらびなおす）</button>
+    </div>
+  </div>
 
   <!-- 結果画面 -->
   <section id="screen-result" hidden>
@@ -597,6 +614,7 @@ function newGame(resetStreak){
 
 function renderTop(){
   $('gradeLabel').textContent = grade + 'ねん';
+  var xs = document.createElement('span'); xs.className = 'x'; xs.textContent = '✕'; $('gradeLabel').appendChild(xs);
   $('qNo').textContent = Math.min(st.i + 1, ROUND);
   $('streak').textContent = streak;
 }
@@ -737,6 +755,18 @@ $('printBtn2').onclick = openPrint;
 $('nextBtn').onclick = next;
 $('againBtn').onclick = function(){ newGame(false); };
 $('backBtn').onclick = function(){ renderGrades(); show('screen-start'); };
+
+/* ---------- おわりに する（左上の「○ねん」） ---------- */
+function openQuit(){
+  var n = Math.min(st.i + 1, ROUND);
+  $('quitInfo').textContent = 'いま ' + n + ' もんめ ／ ここまでの せいかい： ' + st.correct + ' もん ／ れんぞく： ' + streak;
+  $('quitModal').hidden = false;
+}
+function closeQuit(){ $('quitModal').hidden = true; }
+$('gradeLabel').onclick = openQuit;
+$('quitKeep').onclick = closeQuit;
+$('quitModal').onclick = function(e){ if(e.target === $('quitModal')) closeQuit(); };
+$('quitEnd').onclick = function(){ closeQuit(); renderGrades(); show('screen-start'); };
 $('reroll').onclick = buildPrint;
 $('printBack').onclick = function(){ renderGrades(); show('screen-start'); };
 $('doPrint').onclick = function(){ window.print(); };
